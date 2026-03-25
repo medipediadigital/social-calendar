@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Social Media Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --fb: #1877F2; --fb-bg: #E8F0FD; --fb-text: #0F4C9E;
+  --ig: #E1306C; --ig-bg: #FCE8EF; --ig-text: #8B1740;
+  --yt: #FF0000; --yt-bg: #FFE8E8; --yt-text: #990000;
+  --bg: #F4F3EF;
+  --surface: #FFFFFF;
+  --border: rgba(0,0,0,0.07);
+  --border-mid: rgba(0,0,0,0.13);
+  --text: #111111;
+  --muted: #777;
+  --light: #ADADAD;
+  --radius: 10px;
+  --radius-sm: 7px;
+  --font: 'DM Sans', system-ui, sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+
+body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; }
+
+/* ── App shell ── */
+.app { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 220px; flex-shrink: 0; background: var(--surface);
+  border-right: 1px solid var(--border); display: flex; flex-direction: column;
+  padding: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+
+.sidebar-brand {
+  display: flex; align-items: center; gap: 10px; padding: 1.25rem 1.25rem 1rem;
+  border-bottom: 1px solid var(--border); margin-bottom: 0.75rem;
+}
+.brand-icon {
+  width: 30px; height: 30px; background: var(--text); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.brand-icon svg { width: 14px; height: 14px; fill: white; }
+.brand-name { font-size: 14px; font-weight: 600; letter-spacing: -0.3px; line-height: 1.2; }
+.brand-sub { font-size: 11px; color: var(--muted); }
+
+.nav-group { padding: 0 0.75rem; margin-bottom: 1.25rem; }
+.nav-group-label { font-size: 10px; font-weight: 600; color: var(--light); text-transform: uppercase; letter-spacing: 0.8px; padding: 0 0.5rem; margin-bottom: 5px; display: block; }
+
+.nav-btn {
+  display: flex; align-items: center; gap: 9px; width: 100%;
+  padding: 8px 10px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500;
+  color: var(--muted); cursor: pointer; transition: all 0.14s; border: none; background: none;
+  font-family: var(--font); text-align: left;
+}
+.nav-btn svg { width: 15px; height: 15px; flex-shrink: 0; opacity: 0.7; }
+.nav-btn:hover { background: var(--bg); color: var(--text); }
+.nav-btn.active { background: var(--text); color: white; }
+.nav-btn.active svg { opacity: 1; }
+
+.sidebar-plats { padding: 0 1.25rem; }
+.sidebar-plat { display: flex; align-items: center; gap: 7px; padding: 5px 0; font-size: 12.5px; }
+
+/* ── Main ── */
+.main { flex: 1; padding: 2rem 2.25rem 3rem; max-width: 1060px; }
+
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── Topbar ── */
+.topbar { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.5rem; gap: 12px; flex-wrap: wrap; }
+.topbar h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.5px; }
+.topbar p { font-size: 13px; color: var(--muted); margin-top: 3px; }
+.topbar-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+.shared-badge { display: inline-flex; align-items: center; gap: 5px; background: #EDFAF3; color: #1A6640; font-size: 11px; font-weight: 500; padding: 4px 9px; border-radius: 20px; border: 1px solid #B6E9CC; }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #1A6640; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
+  border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; font-family: var(--font);
+  cursor: pointer; border: 1px solid var(--border-mid); background: var(--surface);
+  color: var(--text); transition: all 0.14s; white-space: nowrap;
+}
+.btn:hover { background: var(--bg); }
+.btn-primary { background: var(--text); color: white; border-color: transparent; }
+.btn-primary:hover { opacity: 0.82; background: var(--text); }
+.btn-danger { color: #B91C1C; border-color: transparent; background: transparent; }
+.btn-danger:hover { background: #FEF2F2; }
+.btn-sm { padding: 5px 11px; font-size: 12px; }
+
+/* ── Platform pills ── */
+.plat-pills { display: flex; gap: 7px; margin-bottom: 0.9rem; flex-wrap: wrap; align-items: center; }
+.plat-pill { display: flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1.5px solid transparent; transition: opacity 0.15s; user-select: none; }
+.plat-pill.off { opacity: 0.28; }
+.plat-fb { background: var(--fb-bg); color: var(--fb-text); border-color: var(--fb); }
+.plat-ig { background: var(--ig-bg); color: var(--ig-text); border-color: var(--ig); }
+.plat-yt { background: var(--yt-bg); color: var(--yt-text); border-color: var(--yt); }
+.pdot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.pdot-fb { background: var(--fb); } .pdot-ig { background: var(--ig); } .pdot-yt { background: var(--yt); }
+
+/* ── Status legend ── */
+.legend { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 0.9rem; }
+.sbadge { font-size: 9.5px; font-weight: 600; padding: 2px 6px; border-radius: 3px; text-transform: uppercase; letter-spacing: 0.4px; white-space: nowrap; flex-shrink: 0; }
+.sb-planned { background: #E9E7E0; color: #555; }
+.sb-draft { background: #FAC775; color: #633806; }
+.sb-scheduled { background: #B5D4F4; color: #0C447C; }
+.sb-in-review { background: #CECBF6; color: #3C3489; }
+.sb-needs-revision { background: #F7C1C1; color: #791F1F; }
+.sb-published { background: #C0DD97; color: #27500A; }
+
+/* ── Stats ── */
+.stats { display: flex; gap: 8px; margin-bottom: 1.1rem; flex-wrap: wrap; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 15px; display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--muted); }
+.stat strong { color: var(--text); font-size: 15px; font-weight: 600; margin-left: 2px; }
+
+/* ── Cal nav ── */
+.cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+.cal-title { font-size: 16px; font-weight: 600; }
+.cal-nav-btns { display: flex; gap: 5px; }
+.cal-nav-btn { width: 30px; height: 30px; border-radius: var(--radius-sm); border: 1px solid var(--border-mid); background: var(--surface); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; color: var(--text); font-family: var(--font); }
+.cal-nav-btn:hover { background: var(--bg); }
+.cal-nav-btn.today { width: auto; padding: 0 12px; font-size: 12px; font-weight: 500; }
+
+/* ── Grid ── */
+.day-labels { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; margin-bottom: 2px; }
+.dlabel { text-align: center; font-size: 10px; color: var(--light); padding: 4px 0; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+
+.cell { min-height: 100px; border-radius: var(--radius-sm); border: 1px solid var(--border); padding: 6px; background: var(--surface); cursor: pointer; transition: border-color 0.15s; position: relative; }
+.cell:hover { border-color: var(--border-mid); }
+.cell.other { background: transparent; border-color: transparent; }
+.cell.other:hover { background: var(--surface); border-color: var(--border); }
+.cell.today { border-color: var(--text); border-width: 1.5px; }
+.dnum { font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+.today .dnum { display: inline-flex; width: 20px; height: 20px; border-radius: 50%; background: var(--text); color: white; align-items: center; justify-content: center; font-size: 10px; }
+
+.chip { border-radius: 3px; font-size: 10px; padding: 2px 5px; margin-bottom: 2px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 3px; overflow: hidden; }
+.chip:hover { filter: brightness(0.93); }
+.chip-fb { background: var(--fb-bg); color: var(--fb-text); }
+.chip-ig { background: var(--ig-bg); color: var(--ig-text); }
+.chip-yt { background: var(--yt-bg); color: var(--yt-text); }
+.chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.more { font-size: 10px; color: var(--light); padding: 1px 2px; }
+.add-btn { position: absolute; bottom: 4px; right: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); border: 1px solid var(--border-mid); display: none; align-items: center; justify-content: center; font-size: 14px; color: var(--muted); cursor: pointer; line-height: 1; }
+.cell:hover .add-btn { display: flex; }
+
+/* ── History ── */
+.h-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.9rem; flex-wrap: wrap; gap: 8px; }
+.h-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.h-chip { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; border: 1px solid var(--border-mid); background: var(--surface); cursor: pointer; color: var(--muted); font-family: var(--font); }
+.h-chip.on { background: var(--text); color: white; border-color: transparent; }
+.h-list { display: flex; flex-direction: column; gap: 2px; }
+.h-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; display: flex; align-items: flex-start; gap: 11px; }
+.h-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.hd-c { background: #27500A; } .hd-e { background: #0C447C; } .hd-d { background: #991F1F; }
+.h-body { flex: 1; min-width: 0; }
+.h-action { font-weight: 500; font-size: 13px; color: var(--text); }
+.h-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.h-time { font-size: 10.5px; color: var(--light); white-space: nowrap; font-family: var(--mono); }
+.h-empty { text-align: center; padding: 3rem; color: var(--muted); }
+
+/* ── Toast ── */
+.toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--text); color: white; padding: 10px 18px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; z-index: 999; transform: translateY(80px); opacity: 0; transition: all 0.25s; pointer-events: none; }
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ── Modal ── */
+.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.38); display: none; align-items: center; justify-content: center; z-index: 200; padding: 1rem; }
+.modal-bg.open { display: flex; }
+.modal { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border-mid); padding: 1.5rem; width: 420px; max-width: 100%; max-height: 88vh; overflow-y: auto; box-shadow: 0 8px 48px rgba(0,0,0,0.14); }
+.modal-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+.modal-title { font-size: 16px; font-weight: 600; }
+.x-btn { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border-mid); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 15px; color: var(--muted); font-family: var(--font); }
+.x-btn:hover { background: var(--bg); }
+.fsec { border-top: 1px solid var(--border); padding-top: 0.85rem; margin-top: 0.85rem; }
+.fsec-title { font-size: 10px; font-weight: 600; color: var(--light); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 0.55rem; }
+.frow { margin-bottom: 0.7rem; }
+.frow:last-child { margin-bottom: 0; }
+.flabel { font-size: 12px; color: var(--muted); font-weight: 500; margin-bottom: 5px; display: block; }
+.frow input, .frow select, .frow textarea { width: 100%; padding: 7px 10px; border: 1px solid var(--border-mid); border-radius: var(--radius-sm); font-size: 13px; font-family: var(--font); background: var(--surface); color: var(--text); outline: none; transition: border-color 0.15s; }
+.frow input:focus, .frow select:focus, .frow textarea:focus { border-color: var(--text); }
+.frow textarea { height: 72px; resize: vertical; }
+.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.plat-opts { display: flex; gap: 6px; flex-wrap: wrap; }
+.popt { padding: 5px 13px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; border: 1.5px solid transparent; opacity: 0.33; transition: opacity 0.15s; user-select: none; }
+.popt.sel { opacity: 1; }
+.popt-fb { background: var(--fb-bg); color: var(--fb-text); border-color: var(--fb); }
+.popt-ig { background: var(--ig-bg); color: var(--ig-text); border-color: var(--ig); }
+.popt-yt { background: var(--yt-bg); color: var(--yt-text); border-color: var(--yt); }
+.m-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid var(--border); }
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Responsive ── */
+@media (max-width: 720px) {
+  .sidebar { display: none; }
+  .main { padding: 1rem 1rem 2rem; }
+  .cell { min-height: 68px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">Social Calendar</div>
+        <div class="brand-sub">Shared workspace</div>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <span class="nav-group-label">Views</span>
+      <button class="nav-btn active" id="nb-calendar" onclick="showPage('calendar')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2.5" width="13" height="12" rx="1.5"/><line x1="1.5" y1="6.5" x2="14.5" y2="6.5"/><line x1="5" y1="1" x2="5" y2="4"/><line x1="11" y1="1" x2="11" y2="4"/></svg>
+        Calendar
+      </button>
+      <button class="nav-btn" id="nb-history" onclick="showPage('history')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.5"/><polyline points="8,4.5 8,8 10.5,10"/></svg>
+        History
+      </button>
+    </div>
+
+    <div class="nav-group sidebar-plats">
+      <span class="nav-group-label">Platforms</span>
+      <div class="sidebar-plat"><span class="pdot pdot-fb"></span><span style="color:var(--fb-text);font-size:12.5px">Facebook</span></div>
+      <div class="sidebar-plat"><span class="pdot pdot-ig"></span><span style="color:var(--ig-text);font-size:12.5px">Instagram</span></div>
+      <div class="sidebar-plat"><span class="pdot pdot-yt"></span><span style="color:var(--yt-text);font-size:12.5px">YouTube</span></div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- Calendar page -->
+    <div class="page active" id="page-calendar">
+      <div class="topbar">
+        <div>
+          <h1 id="monthTitle">Loading…</h1>
+          <p id="monthSub"></p>
+        </div>
+        <div class="topbar-right">
+          <div class="shared-badge"><span class="live-dot"></span>Live &amp; shared</div>
+          <div class="cal-nav-btns" style="display:flex;gap:5px">
+            <button class="cal-nav-btn" onclick="changeMonth(-1)">&#8249;</button>
+            <button class="cal-nav-btn today" onclick="goToday()">Today</button>
+            <button class="cal-nav-btn" onclick="changeMonth(1)">&#8250;</button>
+          </div>
+          <button class="btn btn-primary" onclick="openModal(null)">+ New post</button>
+        </div>
+      </div>
+
+      <div class="plat-pills">
+        <div class="plat-pill plat-fb" id="pill-fb" onclick="toggleFilter('fb')"><span class="pdot pdot-fb"></span>Facebook</div>
+        <div class="plat-pill plat-ig" id="pill-ig" onclick="toggleFilter('ig')"><span class="pdot pdot-ig"></span>Instagram</div>
+        <div class="plat-pill plat-yt" id="pill-yt" onclick="toggleFilter('yt')"><span class="pdot pdot-yt"></span>YouTube</div>
+      </div>
+
+      <div class="legend">
+        <span class="sbadge sb-planned">Planned</span>
+        <span class="sbadge sb-draft">Draft</span>
+        <span class="sbadge sb-scheduled">Scheduled</span>
+        <span class="sbadge sb-in-review">In Review</span>
+        <span class="sbadge sb-needs-revision">Needs Revision</span>
+        <span class="sbadge sb-published">Published</span>
+      </div>
+
+      <div class="stats" id="statsBar"></div>
+
+      <div class="day-labels">
+        <div class="dlabel">Sun</div><div class="dlabel">Mon</div><div class="dlabel">Tue</div>
+        <div class="dlabel">Wed</div><div class="dlabel">Thu</div><div class="dlabel">Fri</div>
+        <div class="dlabel">Sat</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <!-- History page -->
+    <div class="page" id="page-history">
+      <div class="topbar">
+        <div>
+          <h1>History</h1>
+          <p>Every change made by anyone on this calendar</p>
+        </div>
+      </div>
+      <div class="h-toolbar">
+        <div class="h-filters">
+          <button class="h-chip on" data-f="all" onclick="setHFilter('all',this)">All</button>
+          <button class="h-chip" data-f="created" onclick="setHFilter('created',this)">Created</button>
+          <button class="h-chip" data-f="edited" onclick="setHFilter('edited',this)">Edited</button>
+          <button class="h-chip" data-f="deleted" onclick="setHFilter('deleted',this)">Deleted</button>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="clearHistory()">Clear history</button>
+      </div>
+      <div class="h-list" id="histList"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="modal-bg" id="modal" onclick="closeIfBg(event)">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title" id="modalTitle">Add post</div>
+      <button class="x-btn" onclick="closeModal()">&#10005;</button>
+    </div>
+
+    <div class="fsec-title" style="margin-top:0">Platforms</div>
+    <div class="frow">
+      <div class="plat-opts">
+        <div class="popt popt-fb" id="opt-fb" onclick="togglePlat('fb')">Facebook</div>
+        <div class="popt popt-ig" id="opt-ig" onclick="togglePlat('ig')">Instagram</div>
+        <div class="popt popt-yt" id="opt-yt" onclick="togglePlat('yt')">YouTube</div>
+      </div>
+    </div>
+
+    <div class="fsec">
+      <div class="fsec-title">Scheduling</div>
+      <div class="fgrid">
+        <div class="frow" style="margin-bottom:0"><label class="flabel">Date</label><input type="date" id="postDate"/></div>
+        <div class="frow" style="margin-bottom:0"><label class="flabel">Time</label><input type="time" id="postTime" value="09:00"/></div>
+      </div>
+    </div>
+
+    <div class="fsec">
+      <div class="fsec-title">Content</div>
+      <div class="frow"><label class="flabel">Topic</label><textarea id="postCaption" placeholder="What is this post about?"></textarea></div>
+      <div class="frow"><label class="flabel">Notes</label><textarea id="postNotes" placeholder="Internal notes, reminders, links…" style="height:54px"></textarea></div>
+      <div class="fgrid">
+        <div class="frow" style="margin-bottom:0">
+          <label class="flabel">Content type</label>
+          <select id="postType">
+            <option value="post">Post</option><option value="video">Video</option>
+            <option value="reel">Reel</option><option value="story">Story</option>
+            <option value="carousel">Carousel</option><option value="live">Live</option>
+          </select>
+        </div>
+        <div class="frow" style="margin-bottom:0">
+          <label class="flabel">Status</label>
+          <select id="postStatus">
+            <option value="planned">Planned</option><option value="draft">Draft</option>
+            <option value="scheduled">Scheduled</option><option value="in-review">In Review</option>
+            <option value="needs-revision">Needs Revision</option><option value="published">Published</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="m-actions">
+      <button class="btn btn-danger" id="deleteBtn" onclick="deletePost()" style="display:none">Delete</button>
+      <div style="display:flex;gap:8px;margin-left:auto">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" id="saveBtn" onclick="savePost()">Save post</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const SL={'planned':'Planned','draft':'Draft','scheduled':'Scheduled','in-review':'In Review','needs-revision':'Needs Revision','published':'Published','posted':'Published'};
+const SC={'planned':'sb-planned','draft':'sb-draft','scheduled':'sb-scheduled','in-review':'sb-in-review','needs-revision':'sb-needs-revision','published':'sb-published','posted':'sb-published'};
+
+let posts=[],history=[],curDate=new Date(),filters={fb:true,ig:true,yt:true},editId=null,selectedPlats=[],hFilter='all',saving=false;
+
+// ── API helpers ──
+async function api(method,path,body){
+  const opts={method,headers:{'Content-Type':'application/json'}};
+  if(body)opts.body=JSON.stringify(body);
+  const r=await fetch(path,opts);
+  if(!r.ok)throw new Error(await r.text());
+  return r.json();
+}
+
+async function loadData(){
+  try{
+    const d=await api('GET','/api/data');
+    posts=d.posts||[];history=d.history||[];
+    render();
+  }catch(e){showToast('Could not load data');}
+}
+
+// ── Render ──
+function render(){
+  const m=curDate.getMonth(),y=curDate.getFullYear();
+  document.getElementById('monthTitle').textContent=MONTHS[m]+' '+y;
+  const mp=posts.filter(p=>{const d=new Date(p.date);return d.getMonth()===m&&d.getFullYear()===y;});
+  document.getElementById('monthSub').textContent=mp.length+' post'+(mp.length===1?'':'s')+' this month';
+  renderStats(mp);renderGrid();
+}
+
+function renderStats(mp){
+  if(!mp){const m=curDate.getMonth(),y=curDate.getFullYear();mp=posts.filter(p=>{const d=new Date(p.date);return d.getMonth()===m&&d.getFullYear()===y;});}
+  document.getElementById('statsBar').innerHTML=
+    `<div class="stat"><span class="pdot pdot-fb"></span>Facebook<strong>${mp.filter(p=>p.platforms.includes('fb')).length}</strong></div>
+     <div class="stat"><span class="pdot pdot-ig"></span>Instagram<strong>${mp.filter(p=>p.platforms.includes('ig')).length}</strong></div>
+     <div class="stat"><span class="pdot pdot-yt"></span>YouTube<strong>${mp.filter(p=>p.platforms.includes('yt')).length}</strong></div>
+     <div class="stat">&#10003; Published<strong>${mp.filter(p=>p.status==='published'||p.status==='posted').length}</strong></div>`;
+}
+
+function renderGrid(){
+  const grid=document.getElementById('calGrid');grid.innerHTML='';
+  const today=new Date(),y=curDate.getFullYear(),m=curDate.getMonth();
+  const startDay=new Date(y,m,1).getDay();
+  const totalDays=new Date(y,m+1,0).getDate();
+  const totalCells=Math.ceil((startDay+totalDays)/7)*7;
+  for(let i=0;i<totalCells;i++){
+    const d=new Date(y,m,1+(i-startDay));
+    const isCur=d.getMonth()===m,isToday=d.toDateString()===today.toDateString();
+    const ds=d.toISOString().slice(0,10);
+    const dp=posts.filter(p=>p.date===ds&&p.platforms&&p.platforms.some(pl=>filters[pl]));
+    const cell=document.createElement('div');
+    cell.className='cell'+(isCur?'':' other')+(isToday?' today':'');
+    cell.onclick=()=>openModal(ds);
+    const dn=document.createElement('div');dn.className='dnum';
+    if(isToday){dn.innerHTML=`<span style="width:20px;height:20px;border-radius:50%;background:#111;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:600">${d.getDate()}</span>`;}
+    else dn.textContent=d.getDate();
+    cell.appendChild(dn);
+    dp.slice(0,3).forEach(p=>{
+      const pl=p.platforms.slice(0,2).map(x=>x==='fb'?'FB':x==='ig'?'IG':'YT').join('·');
+      const cc=p.platforms[0]==='fb'?'chip-fb':p.platforms[0]==='ig'?'chip-ig':'chip-yt';
+      const chip=document.createElement('div');
+      chip.className='chip '+cc;
+      chip.innerHTML=`<span class="chip-label">${pl}${p.time?' '+p.time:''} ${p.caption||''}</span><span class="sbadge ${SC[p.status]||'sb-planned'}">${SL[p.status]||'Planned'}</span>`;
+      chip.onclick=(e)=>{e.stopPropagation();editPost(p.id);};
+      cell.appendChild(chip);
+    });
+    if(dp.length>3){const m2=document.createElement('div');m2.className='more';m2.textContent=`+${dp.length-3} more`;cell.appendChild(m2);}
+    const ab=document.createElement('div');ab.className='add-btn';ab.textContent='+';
+    ab.onclick=(e)=>{e.stopPropagation();openModal(ds);};
+    cell.appendChild(ab);
+    grid.appendChild(cell);
+  }
+}
+
+function renderHistory(){
+  const list=document.getElementById('histList');
+  const filtered=hFilter==='all'?history:history.filter(h=>h.action===hFilter);
+  if(!filtered.length){list.innerHTML='<div class="h-empty">No history yet.</div>';return;}
+  list.innerHTML=filtered.map(h=>{
+    const dc=h.action==='created'?'hd-c':h.action==='edited'?'hd-e':'hd-d';
+    const act=h.action==='created'?'Created':h.action==='edited'?'Edited':'Deleted';
+    const plats=h.platforms.map(p=>p==='fb'?'Facebook':p==='ig'?'Instagram':'YouTube').join(', ');
+    const t=new Date(h.timestamp);
+    const ts=t.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+' '+t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    return `<div class="h-item">
+      <div class="h-dot ${dc}"></div>
+      <div class="h-body">
+        <div class="h-action">${act}: "${h.caption}"${h.extra?` <span style="color:var(--light);font-weight:400">· ${h.extra}</span>`:''}</div>
+        <div class="h-meta">${plats}${h.date?' · '+h.date:''}</div>
+      </div>
+      <div class="h-time">${ts}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── Navigation ──
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.getElementById('nb-'+p).classList.add('active');
+  if(p==='history')renderHistory();
+}
+
+function setHFilter(f,el){hFilter=f;document.querySelectorAll('.h-chip').forEach(x=>x.classList.remove('on'));el.classList.add('on');renderHistory();}
+function toggleFilter(p){filters[p]=!filters[p];document.getElementById('pill-'+p).classList.toggle('off',!filters[p]);renderGrid();}
+function changeMonth(d){curDate=new Date(curDate.getFullYear(),curDate.getMonth()+d,1);render();}
+function goToday(){curDate=new Date();render();}
+
+// ── Modal ──
+function openModal(ds,e){
+  if(e)e.stopPropagation();
+  editId=null;selectedPlats=['fb','ig','yt'];
+  document.getElementById('modalTitle').textContent='Add post';
+  document.getElementById('deleteBtn').style.display='none';
+  document.getElementById('postDate').value=ds||new Date().toISOString().slice(0,10);
+  document.getElementById('postTime').value='09:00';
+  document.getElementById('postCaption').value='';
+  document.getElementById('postNotes').value='';
+  document.getElementById('postType').value='post';
+  document.getElementById('postStatus').value='planned';
+  updatePlatOpts();
+  document.getElementById('modal').classList.add('open');
+}
+
+function editPost(id){
+  const p=posts.find(x=>x.id===id);if(!p)return;
+  editId=id;selectedPlats=[...p.platforms];
+  document.getElementById('modalTitle').textContent='Edit post';
+  document.getElementById('deleteBtn').style.display='block';
+  document.getElementById('postDate').value=p.date;
+  document.getElementById('postTime').value=p.time||'09:00';
+  document.getElementById('postCaption').value=p.caption||'';
+  document.getElementById('postNotes').value=p.notes||'';
+  document.getElementById('postType').value=p.type==='image'?'post':(p.type||'post');
+  document.getElementById('postStatus').value=p.status||'planned';
+  updatePlatOpts();
+  document.getElementById('modal').classList.add('open');
+}
+
+function updatePlatOpts(){['fb','ig','yt'].forEach(p=>document.getElementById('opt-'+p).classList.toggle('sel',selectedPlats.includes(p)));}
+function togglePlat(p){if(selectedPlats.includes(p))selectedPlats=selectedPlats.filter(x=>x!==p);else selectedPlats.push(p);updatePlatOpts();}
+
+async function savePost(){
+  if(saving)return;
+  if(!selectedPlats.length){alert('Select at least one platform.');return;}
+  const d=document.getElementById('postDate').value;
+  if(!d){alert('Select a date.');return;}
+  const body={platforms:selectedPlats,date:d,time:document.getElementById('postTime').value,caption:document.getElementById('postCaption').value,notes:document.getElementById('postNotes').value,type:document.getElementById('postType').value,status:document.getElementById('postStatus').value};
+  saving=true;
+  const btn=document.getElementById('saveBtn');
+  btn.innerHTML='<span class="spinner"></span>';
+  try{
+    if(editId){await api('PUT',`/api/posts/${editId}`,body);}
+    else{await api('POST','/api/posts',body);}
+    await loadData();
+    closeModal();
+    showToast(editId?'Post updated':'Post created');
+  }catch(e){showToast('Error saving post');}
+  saving=false;btn.textContent='Save post';
+}
+
+async function deletePost(){
+  if(!editId||saving)return;
+  if(!confirm('Delete this post?'))return;
+  saving=true;
+  try{
+    await api('DELETE',`/api/posts/${editId}`);
+    await loadData();
+    closeModal();
+    showToast('Post deleted');
+  }catch(e){showToast('Error deleting post');}
+  saving=false;
+}
+
+async function clearHistory(){
+  if(!confirm('Clear all history?'))return;
+  try{await api('DELETE','/api/history');history=[];renderHistory();showToast('History cleared');}
+  catch(e){showToast('Error clearing history');}
+}
+
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function closeIfBg(e){if(e.target.id==='modal')closeModal();}
+
+// ── Toast ──
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ── Auto-refresh every 30s to pick up changes from others ──
+setInterval(loadData,30000);
+loadData();
+</script>
+</body>
+</html>
